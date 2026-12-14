@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shiori（栞）| 読書と表現の採集帳</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif JP & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FFFBF4', paperDark: '#FFF0F6', ink: '#2A1B3D', inkLight: '#54456A', inkMuted: '#776A8C',
+            terracotta: '#7B3FBF', terracottaLight: '#F1E8FB',   /* 難しい表現 = 紫 */
+            forest: '#CE1F6B', forestLight: '#FFE6F1',           /* 素敵な表現 = ピンク */
+            ochre: '#E3A600', borderWarm: '#F2D5E4', danger: '#D81E36',
+            oshi: 'rgb(var(--oshi) / <alpha-value>)', oshiInk: 'rgb(var(--oshi-ink) / <alpha-value>)',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif JP"', 'serif'],
+            sans: ['"M PLUS Rounded 1c"', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 2px 12px -2px rgba(44, 42, 41, 0.05), 0 1px 3px -1px rgba(44, 42, 41, 0.03)',
+            'card-hover': '0 8px 24px -4px rgba(44, 42, 41, 0.08), 0 2px 6px -1px rgba(44, 42, 41, 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root { --oshi: 224 36 58; --oshi-ink: 255 255 255; }
+    :root[data-oshi="yellow"] { --oshi: 255 212 0; --oshi-ink: 42 27 61; }
+    :root[data-oshi="pink"]   { --oshi: 206 31 107; --oshi-ink: 255 255 255; }
+    :root[data-oshi="purple"] { --oshi: 123 63 191; --oshi-ink: 255 255 255; }
+    body {
+      color: #2A1B3D; font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #FFFBF4;
+      background-image: radial-gradient(rgb(var(--oshi) / .16) 1.5px, transparent 1.6px);
+      background-size: 22px 22px;
+    }
+    .font-editorial { font-family: 'Noto Serif JP', serif; }
+    :focus-visible, input[type=radio]:focus-visible + div { outline: 3px solid rgb(var(--oshi)); outline-offset: 2px; }
+
+    .stripe { height: 7px; background: linear-gradient(90deg,#E0243A 0 25%,#FFD400 0 50%,#EA3C8C 0 75%,#7B3FBF 0); }
+    .pop { background:#fff; border: 2.5px solid #2A1B3D; border-radius: 22px; box-shadow: 5px 5px 0 rgb(var(--oshi)); }
+    .pop-soft { border: 2px solid #2A1B3D; box-shadow: 3px 3px 0 rgb(42 27 61 / .12); }
+    .pop-btn { border: 2.5px solid #2A1B3D; box-shadow: 0 4px 0 #2A1B3D; transition: transform .1s, box-shadow .1s; }
+    .pop-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2A1B3D; }
+    article.pop-soft { border-left-width: 9px; }
+    .logo { font-weight: 900; letter-spacing: .04em; text-shadow: 2px 2px 0 rgb(var(--oshi) / .45); }
+    .swatch { width: 24px; height: 24px; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #D9C3D2; }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2.5px #2A1B3D; transform: scale(1.1); }
+    .clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    summary { list-style: none; } summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(180deg); }
+
+    /* スマホ・タブレット: 入力フォームは下から開くシート */
+    @media (max-width: 1023px) {
+      #form-column { display: none; }
+      #form-column.open { display: block; position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: rgb(42 27 61 / .55); padding: 48px 10px 16px; }
+      body.sheet-open { overflow: hidden; }
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .animate-fade-in { animation: fadeIn .25s ease-out; }
+    @keyframes spin-slow { to { transform: rotate(360deg); } }
+    .animate-spin-slow { animation: spin-slow 1.2s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- トースト通知エリア（alertの代替） -->
+  <div id="toast-container" class="fixed top-20 lg:top-auto lg:bottom-5 right-0 sm:right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- 確認モーダル（confirmの代替） -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 backdrop-blur-xs p-4">
+    <div class="bg-paper border border-borderWarm rounded-2xl max-w-md w-full p-6 shadow-xl animate-fade-in">
+      <h3 id="confirm-title" class="font-editorial text-lg font-bold text-ink mb-2">確認</h3>
+      <p id="confirm-message" class="text-sm text-inkLight leading-relaxed mb-6">この操作を実行してもよろしいですか？</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 text-sm font-medium text-inkLight hover:bg-paperDark rounded-xl transition-colors">
+          キャンセル
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 text-sm font-medium text-white bg-terracotta hover:bg-terracotta/90 rounded-xl shadow-xs transition-colors">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- データ管理（エクスポート/インポート）モーダル -->
+  <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-paper border border-borderWarm rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl animate-fade-in my-auto max-h-[92vh] flex flex-col">
+      <!-- モーダルヘッダー -->
+      <div class="flex items-center justify-between border-b border-borderWarm pb-3 mb-4 shrink-0">
+        <h3 class="font-editorial text-lg font-bold text-ink flex items-center gap-2">
+          <svg class="w-5 h-5 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+          採集データの書き出し・読み込み
+        </h3>
+        <button onclick="closeDataModal()" class="p-1.5 text-inkMuted hover:text-ink rounded-lg hover:bg-paperDark transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- タブ切替（読み込み / 書き出し） -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-paperDark rounded-xl border border-borderWarm mb-4 shrink-0">
+        <button type="button" id="tab-btn-import" onclick="switchDataModalTab('import')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-medium bg-white text-ink shadow-xs transition-all flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+          読み込み（インポート）
+        </button>
+        <button type="button" id="tab-btn-export" onclick="switchDataModalTab('export')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-inkLight hover:text-ink transition-all flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          書き出し（エクスポート）
+        </button>
+      </div>
+
+      <!-- スクロール可能なコンテンツ領域 -->
+      <div class="overflow-y-auto pr-1 space-y-5 text-sm flex-1">
+        
+        <!-- ========== 読み込み（インポート）パネル ========== -->
+        <div id="panel-import" class="space-y-4">
+          <!-- ドラッグ＆ドロップ対応ファイル選択エリア -->
+          <div id="import-dropzone" 
+            class="border-2 border-dashed border-borderWarm hover:border-forest rounded-2xl p-6 text-center bg-white/70 transition-all cursor-pointer group"
+            onclick="document.getElementById('import-file-input').click()">
+            <input type="file" id="import-file-input" accept=".json,.csv,.tsv,.md,.markdown,.txt" class="hidden" onchange="handleImportFileSelect(event)">
+            <div class="w-11 h-11 mx-auto mb-2.5 rounded-full bg-forestLight text-forest flex items-center justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+            </div>
+            <p class="font-bold text-ink text-sm mb-1">ファイルをここにドラッグ＆ドロップ、またはクリックして選択</p>
+            <p class="text-xs text-inkMuted mb-3">対応形式: <span class="font-mono bg-paperDark px-1.5 py-0.5 rounded text-ink">.json</span> <span class="font-mono bg-paperDark px-1.5 py-0.5 rounded text-ink">.csv</span> <span class="font-mono bg-paperDark px-1.5 py-0.5 rounded text-ink">.tsv</span> <span class="font-mono bg-paperDark px-1.5 py-0.5 rounded text-ink">.md</span></p>
+            <p class="text-[11px] text-inkLight">※ Excel等のCSV/TSVは「言葉/フレーズ」「読み」「意味/メモ」「書籍名」「著者名」「ページ」等の列名を自動認識します</p>
+          </div>
+
+          <!-- プレビュー＆読み込み設定エリア（ファイル選択後に表示） -->
+          <div id="import-preview-box" class="hidden bg-white border border-borderWarm rounded-2xl p-4 space-y-4 animate-fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderWarm pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-forestLight text-forest" id="import-format-badge">JSON</span>
+                <span class="text-xs font-bold text-ink truncate max-w-[200px] sm:max-w-xs" id="import-filename">file.json</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-bold text-forest" id="import-parsed-count">0件を検出</span>
+                <button type="button" onclick="resetImportState()" class="text-xs text-inkMuted hover:text-terracotta underline">クリア</button>
+              </div>
+            </div>
+
+            <!-- 最初の数件プレビュー -->
+            <div>
+              <p class="text-[11px] font-medium text-inkMuted mb-1.5">読み込みデータ プレビュー（先頭3件）</p>
+              <div id="import-preview-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- インポートモード選択 -->
+            <div class="bg-paperDark/70 border border-borderWarm rounded-xl p-3 space-y-2">
+              <p class="text-xs font-bold text-ink">読み込み方法の選択</p>
+              <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-white/60 transition-colors">
+                <input type="radio" name="importMode" value="append_dedup" checked class="mt-0.5 accent-forest">
+                <div class="text-xs">
+                  <span class="font-bold text-ink">既存データに追加（重複スキップ）</span>
+                  <p class="text-[11px] text-inkLight">すでに登録されている同じフレーズはスキップし、新しい表現だけを追加します。</p>
+                </div>
+              </label>
+              <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-white/60 transition-colors">
+                <input type="radio" name="importMode" value="append_all" class="mt-0.5 accent-forest">
+                <div class="text-xs">
+                  <span class="font-bold text-ink">既存データにすべて追加（重複も許可）</span>
+                  <p class="text-[11px] text-inkLight">重複チェックを行わず、読み込んだデータをすべて末尾・先頭に追加します。</p>
+                </div>
+              </label>
+              <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-white/60 transition-colors">
+                <input type="radio" name="importMode" value="replace" class="mt-0.5 accent-terracotta">
+                <div class="text-xs">
+                  <span class="font-bold text-terracotta">現在のデータをすべて置き換え（上書き復元）</span>
+                  <p class="text-[11px] text-inkLight">現在ブラウザに保存されている記録を消去し、このファイルの内容に置き換えます。</p>
+                </div>
+              </label>
+            </div>
+
+            <!-- 実行ボタン -->
+            <button type="button" onclick="executeImport()" class="w-full py-3 px-4 bg-forest hover:bg-forest/90 text-white font-bold text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span id="execute-import-btn-text">この内容で読み込む</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- ========== 書き出し（エクスポート）パネル ========== -->
+        <div id="panel-export" class="hidden space-y-4">
+          <div class="bg-white/80 border border-borderWarm rounded-xl p-4">
+            <h4 class="font-bold text-ink mb-1">ファイルに書き出す（エクスポート）</h4>
+            <p class="text-xs text-inkLight mb-3">現在の採集データをファイルとして保存します。バックアップや読書ノートとしての整理にご利用ください。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button onclick="exportJSON()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-ink text-white hover:bg-ink/90 rounded-xl text-xs font-medium transition-colors shadow-xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                JSON (.json)
+              </button>
+              <button onclick="exportCSV()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-terracotta text-white hover:bg-terracotta/90 rounded-xl text-xs font-medium transition-colors shadow-xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                CSV (.csv)
+              </button>
+              <button onclick="exportMarkdown()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-forest text-white hover:bg-forest/90 rounded-xl text-xs font-medium transition-colors shadow-xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                Markdown (.md)
+              </button>
+            </div>
+          </div>
+
+          <!-- データ全削除 -->
+          <div class="pt-3 border-t border-borderWarm flex items-center justify-between text-xs">
+            <span class="text-inkMuted">ブラウザ内の保存データを初期化する場合：</span>
+            <button onclick="confirmClearAllData()" class="text-terracotta hover:underline font-medium">
+              すべての記録を削除する
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-ink">
+    <div class="stripe"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- ロゴ・タイトル -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-oshi text-oshiInk border-2 border-ink flex items-center justify-center font-black">栞</div>
+        <h1 class="logo text-2xl text-ink flex items-baseline gap-2">Shiori<span class="text-xs font-bold text-inkMuted hidden sm:inline">★ 言葉と表現の採集帳 ★</span></h1>
+      </div>
+
+      <!-- ヘッダー右アクション -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5" role="group" aria-label="推し色">
+          <span class="hidden md:inline text-[11px] font-bold text-inkMuted">推し色</span>
+          <button type="button" class="swatch" style="background:#E0243A" data-oshi-btn="red" aria-label="赤" onclick="setOshi('red')"></button>
+          <button type="button" class="swatch" style="background:#FFD400" data-oshi-btn="yellow" aria-label="黄" onclick="setOshi('yellow')"></button>
+          <button type="button" class="swatch" style="background:#EA3C8C" data-oshi-btn="pink" aria-label="ピンク" onclick="setOshi('pink')"></button>
+          <button type="button" class="swatch" style="background:#7B3FBF" data-oshi-btn="purple" aria-label="紫" onclick="setOshi('purple')"></button>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 text-xs text-inkLight bg-paperDark/80 px-3 py-1.5 rounded-full border border-borderWarm">
+          <span>採集数:</span>
+          <strong id="header-total-count" class="font-editorial text-ink text-sm">0</strong>
+          <span>件</span>
+        </div>
+        <button onclick="openDataModal('import')" aria-label="書き出し / 読み込み" class="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-ink bg-white hover:bg-paperDark border border-borderWarm rounded-xl shadow-2xs transition-all">
+          <svg class="w-4 h-4 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+          <span class="hidden sm:inline">書き出し / 読み込み</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    
+    <!-- 今日のひとこと（ランダムピックアップカード） -->
+    <section id="pickup-section" class="mb-8 hidden">
+      <div class="pop p-5 sm:p-6 relative overflow-hidden">
+        <!-- 装飾の縦ライン -->
+        <div id="pickup-accent-bar" class="absolute left-0 top-0 bottom-0 w-1.5 bg-forest"></div>
+        
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pl-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 text-xs font-medium text-inkMuted tracking-wider uppercase">
+              <svg class="w-3.5 h-3.5 text-ochre" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              思い出しチャレンジ！
+            </span>
+            <span id="pickup-badge" class="text-[11px] px-2 py-0.5 rounded-full font-medium"></span>
+          </div>
+          <button onclick="pickRandomEntry()" class="text-xs text-inkLight hover:text-ink flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-paperDark transition-colors" title="別の表現を表示">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            <span>次の栞</span>
+          </button>
+        </div>
+
+        <div class="pl-2">
+          <p id="pickup-reading" class="hidden text-xs text-inkMuted font-editorial mb-0.5"></p>
+          <blockquote id="pickup-phrase" class="font-editorial text-lg sm:text-xl font-bold text-ink leading-relaxed mb-2"></blockquote>
+          <button type="button" id="pickup-reveal" onclick="revealPickup()" class="pop-btn bg-oshi text-oshiInk font-bold text-sm rounded-full px-5 py-2 mb-4">意味を思い出せたら、答えを見る ★</button>
+          <p id="pickup-meaning" class="hidden text-sm text-inkLight whitespace-pre-line mb-3 leading-relaxed"></p>
+          <div id="pickup-source" class="text-xs text-inkMuted flex items-center gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- メイン2カラムレイアウト（PC: 左フォーム・右一覧 / モバイル: 縦並び） -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- 左カラム：言葉・表現の記録フォーム -->
+      <div id="form-column" class="lg:col-span-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2 lg:pb-2">
+        <div class="pop p-5 sm:p-6 max-w-xl mx-auto">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="form-heading" class="font-editorial text-lg font-bold text-ink flex items-center gap-2">
+              <svg class="w-5 h-5 text-terracotta" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+              <span>新しい栞を挟む</span>
+            </h2>
+            <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs text-inkMuted hover:text-ink underline">
+              編集をキャンセル
+            </button>
+            <button type="button" onclick="closeSheet()" class="lg:hidden ml-3 text-sm font-bold text-inkLight px-2 py-1" aria-label="閉じる">✕ 閉じる</button>
+          </div>
+
+          <form id="entry-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <input type="hidden" id="entry-id" value="">
+
+            <!-- 1. 記録タイプ選択 -->
+            <div>
+              <label class="block text-xs font-medium text-inkLight mb-1.5">表現のタイプ</label>
+              <div class="grid grid-cols-2 gap-2 p-1 bg-paperDark rounded-xl border border-borderWarm">
+                <label class="cursor-pointer">
+                  <input type="radio" name="entryType" value="difficult" class="peer sr-only" checked onchange="updateFormTheme()">
+                  <div class="text-center py-2 px-2 rounded-lg text-xs sm:text-sm font-medium text-inkLight peer-checked:bg-white peer-checked:text-terracotta peer-checked:shadow-xs transition-all flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                    難しい表現・語彙
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="entryType" value="beautiful" class="peer sr-only" onchange="updateFormTheme()">
+                  <div class="text-center py-2 px-2 rounded-lg text-xs sm:text-sm font-medium text-inkLight peer-checked:bg-white peer-checked:text-forest peer-checked:shadow-xs transition-all flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-forest"></span>
+                    素敵な表現・名言
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 言葉の分類 -->
+            <div>
+              <span class="block text-xs font-medium text-inkLight mb-1.5">言葉の分類 <span class="text-inkMuted font-normal">（任意・もう一度押すと解除）</span></span>
+              <input type="hidden" id="input-genre" value="">
+              <div id="genre-chips" class="flex flex-wrap gap-1.5"></div>
+              <div id="genre-new-box" class="hidden mt-2 flex gap-2">
+                <input type="text" id="genre-new" maxlength="12" placeholder="新しい分類名" class="min-w-0 flex-1 px-3 py-2 border-2 border-borderWarm rounded-xl text-sm">
+                <button type="button" onclick="addGenre()" class="shrink-0 px-4 rounded-xl bg-ink text-white text-xs font-bold">追加</button>
+              </div>
+            </div>
+
+            <!-- 2. 言葉 / フレーズ -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="input-phrase" class="block text-xs font-medium text-inkLight">
+                  言葉・フレーズ <span class="text-terracotta">*</span>
+                </label>
+                <span class="text-[11px] text-inkMuted">一文でも単語でもOK</span>
+              </div>
+              <textarea id="input-phrase" rows="2" required placeholder="例：人口に膾炙する / 月が綺麗ですね" 
+                class="w-full px-3.5 py-2.5 bg-paper/60 border-2 border-borderWarm rounded-xl font-editorial text-base text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta transition-all resize-y"></textarea>
+            </div>
+
+            <p id="dup-warning" class="hidden text-xs font-bold text-danger">この言葉は記録済みです。<button type="button" onclick="showDuplicate()" class="underline">記録を見る</button></p>
+
+            <!-- 4. 意味を調べるツールバー（外部辞書リンク） -->
+            <div class="bg-paperDark/70 border border-borderWarm rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-ink flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-ochre" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path></svg>
+                  意味・ニュアンスを調べる
+                </span>
+              </div>
+
+              <!-- 外部辞書クイックリンク -->
+              <div class="flex items-center justify-between gap-1.5 pt-1">
+                <span class="text-[11px] text-inkMuted shrink-0">外部辞書:</span>
+                <div class="flex flex-wrap gap-1.5 justify-end">
+                  <button type="button" onclick="openExternalDict('kotobank')" class="text-[11px] px-2 py-1 bg-white hover:bg-paper border border-borderWarm rounded-lg text-inkLight hover:text-ink transition-colors flex items-center gap-1">
+                    コトバンク
+                    <svg class="w-2.5 h-2.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  </button>
+                  <button type="button" onclick="openExternalDict('weblio')" class="text-[11px] px-2 py-1 bg-white hover:bg-paper border border-borderWarm rounded-lg text-inkLight hover:text-ink transition-colors flex items-center gap-1">
+                    Weblio
+                    <svg class="w-2.5 h-2.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  </button>
+                  <button type="button" onclick="openExternalDict('google')" class="text-[11px] px-2 py-1 bg-white hover:bg-paper border border-borderWarm rounded-lg text-inkLight hover:text-ink transition-colors flex items-center gap-1">
+                    Google検索
+                    <svg class="w-2.5 h-2.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. 意味・解説・メモ -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="input-meaning" class="block text-xs font-medium text-inkLight">意味・解説・感想メモ</label>
+                <button type="button" onclick="document.getElementById('input-meaning').value=''" class="text-[11px] text-inkMuted hover:text-terracotta">クリア</button>
+              </div>
+              <textarea id="input-meaning" rows="3" placeholder="意味や背景、この一節を読んで感じたことなどを自由にメモできます。" 
+                class="w-full px-3.5 py-2.5 bg-paper/60 border border-borderWarm rounded-xl text-sm text-ink leading-relaxed placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta transition-all resize-y"></textarea>
+            </div>
+
+            <!-- 6. くわしく（任意） -->
+            <details id="more-fields" class="border-2 border-dashed border-borderWarm rounded-xl">
+              <summary class="cursor-pointer select-none px-3 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-ink">
+                <span class="shrink-0">＋ 読み・出典・タグ</span>
+                <span id="more-summary" class="truncate font-normal text-inkMuted"></span>
+                <span class="chev">▼</span>
+              </summary>
+              <div class="px-3 pb-3 space-y-3">
+            <!-- 3. 読み仮名 -->
+            <div>
+              <label for="input-reading" class="block text-xs font-medium text-inkLight mb-1">
+                読み仮名 <span class="text-inkMuted font-normal">（任意）</span>
+              </label>
+              <input type="text" id="input-reading" placeholder="例：じんこうにかいしゃする" 
+                class="w-full px-3.5 py-2 bg-paper/60 border border-borderWarm rounded-xl text-sm text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta transition-all">
+            </div>
+
+            <div class="space-y-2.5">
+              <label class="block text-xs font-medium text-inkLight">出典情報 <span class="text-inkMuted font-normal">（任意）</span></label>
+              
+              <!-- 過去の書籍サジェスト -->
+              <div id="book-suggestions" class="flex flex-wrap gap-1.5 empty:hidden"></div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <div class="sm:col-span-6">
+                  <input type="text" id="input-book" placeholder="書籍名（例：こころ）" 
+                    class="w-full px-3 py-2 bg-paper/60 border border-borderWarm rounded-xl text-xs sm:text-sm text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                </div>
+                <div class="sm:col-span-4">
+                  <input type="text" id="input-author" placeholder="著者名（例：夏目漱石）" 
+                    class="w-full px-3 py-2 bg-paper/60 border border-borderWarm rounded-xl text-xs sm:text-sm text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                </div>
+                <div class="sm:col-span-2">
+                  <input type="text" id="input-page" placeholder="P.42" 
+                    class="w-full px-3 py-2 bg-paper/60 border border-borderWarm rounded-xl text-xs sm:text-sm text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                </div>
+              </div>
+            </div>
+
+            <!-- 7. タグ / 感情ラベル -->
+            <div>
+              <label for="input-tags" class="block text-xs font-medium text-inkLight mb-1">
+                タグ・感情ラベル <span class="text-inkMuted font-normal">（スペース区切り）</span>
+              </label>
+              <input type="text" id="input-tags" placeholder="例：語彙力 比喩が美しい 切ない" 
+                class="w-full px-3.5 py-2 bg-paper/60 border border-borderWarm rounded-xl text-xs sm:text-sm text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta mb-2">
+              
+              <!-- クイックタグ選択 -->
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="addTagPreset('語彙力')" class="text-[11px] px-2 py-0.5 bg-paperDark hover:bg-borderWarm/70 text-inkLight rounded-md transition-colors">+ #語彙力</button>
+                <button type="button" onclick="addTagPreset('比喩が美しい')" class="text-[11px] px-2 py-0.5 bg-paperDark hover:bg-borderWarm/70 text-inkLight rounded-md transition-colors">+ #比喩が美しい</button>
+                <button type="button" onclick="addTagPreset('人生観')" class="text-[11px] px-2 py-0.5 bg-paperDark hover:bg-borderWarm/70 text-inkLight rounded-md transition-colors">+ #人生観</button>
+                <button type="button" onclick="addTagPreset('情景描写')" class="text-[11px] px-2 py-0.5 bg-paperDark hover:bg-borderWarm/70 text-inkLight rounded-md transition-colors">+ #情景描写</button>
+                <button type="button" onclick="addTagPreset('心が動く')" class="text-[11px] px-2 py-0.5 bg-paperDark hover:bg-borderWarm/70 text-inkLight rounded-md transition-colors">+ #心が動く</button>
+              </div>
+            </div>
+
+              </div>
+            </details>
+
+            <!-- 送信ボタン -->
+            <div class="pt-2 sticky bottom-0 bg-white pb-1">
+              <button type="submit" id="submit-btn" 
+                class="w-full py-3 px-4 bg-terracotta hover:bg-terracotta/90 text-white font-medium text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                <span id="submit-btn-text">採集帳に記録する</span>
+              </button>
+              <p class="hidden lg:block text-center text-[11px] text-inkMuted mt-2">Ctrl / ⌘ + Enter でも保存できます</p>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- 右カラム：採集コレクション一覧・検索・フィルター -->
+      <div class="lg:col-span-7 space-y-5">
+        
+        <!-- 検索＆フィルターコントロール -->
+        <div class="pop-soft bg-white rounded-2xl p-4 space-y-3">
+          <!-- 検索バー -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-inkMuted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" id="search-input" oninput="renderEntries()" placeholder="言葉、意味、書籍名、タグで検索..." 
+              class="w-full pl-10 pr-9 py-2.5 bg-paper/70 border border-borderWarm rounded-xl text-sm text-ink placeholder:text-inkMuted/70 focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest transition-all">
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-inkMuted hover:text-ink p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <!-- フィルタータブ＆書籍セレクト -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <!-- タイプ別フィルター -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="setFilterType('all')" data-filter="all" class="filter-tab active px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-ink text-white">
+                すべて
+              </button>
+              <button onclick="setFilterType('difficult')" data-filter="difficult" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-paperDark text-inkLight hover:text-ink flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                難しい表現
+              </button>
+              <button onclick="setFilterType('beautiful')" data-filter="beautiful" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-paperDark text-inkLight hover:text-ink flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-forest"></span>
+                素敵な表現
+              </button>
+              <button onclick="toggleFavoriteFilter()" id="fav-filter-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-paperDark text-inkLight hover:text-ink flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-ochre" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                お気に入り
+              </button>
+            </div>
+
+            <select id="genre-filter-select" aria-label="分類で絞り込む" onchange="renderEntries()" class="px-3 py-1.5 bg-paperDark border border-borderWarm rounded-lg text-xs text-ink max-w-[180px]"></select>
+
+            <!-- 書籍別フィルター -->
+            <select id="book-filter-select" onchange="renderEntries()" class="px-3 py-1.5 bg-paperDark border border-borderWarm rounded-lg text-xs text-ink focus:outline-none focus:border-forest max-w-[180px] truncate">
+              <option value="all">すべての書籍</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 件数表示とソート -->
+        <div class="flex items-center justify-between px-1 text-xs text-inkMuted">
+          <span id="result-count-label">0件の表現が見つかりました</span>
+          <div class="flex items-center gap-2">
+            <label for="sort-select">並び順:</label>
+            <select id="sort-select" onchange="renderEntries()" class="bg-transparent font-medium text-ink focus:outline-none cursor-pointer">
+              <option value="newest">新しい順</option>
+              <option value="oldest">古い順</option>
+              <option value="book">書籍名順</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- カード一覧コンテナ -->
+        <div id="entries-list" class="space-y-4">
+          <!-- JavaScriptでカードが描画されます -->
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <button type="button" id="fab" onclick="openSheet()" class="lg:hidden fixed bottom-5 right-4 z-30 pop-btn bg-oshi text-oshiInk rounded-full px-5 py-3.5 font-black">＋ 栞を挟む</button>
+
+  <!-- フッター -->
+  <footer class="mt-16 border-t-2 border-ink bg-white pt-6 pb-24 lg:pb-6 text-center text-xs text-inkMuted">
+    <div class="max-w-6xl mx-auto px-4">
+      <p class="font-editorial text-inkLight mb-1">Shiori（栞） — 読書と表現の採集帳</p>
+      <p>すべての記録はお使いのブラウザ内（localStorage）に安全に保存されます。</p>
+    </div>
+  </footer>
+
+  <!-- アプリケーションロジック -->
+  <script>
+    // ==========================================
+    // 1. 状態管理 & 定数定義
+    // ==========================================
+    const STORAGE_KEY = 'shiori_reading_notes_v1';
+
+    let entries = [];
+    let currentFilterType = 'all'; // 'all' | 'difficult' | 'beautiful'
+    let onlyFavorites = false;
+    let confirmCallback = null;
+    let pendingImportItems = []; // インポート待機中のパース済みデータ
+    let pendingImportFormat = '';
+    // ==========================================
+    // 2. 初期化処理
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadEntries();
+      updateFormTheme();
+      updateBookSuggestionsAndFilter();
+      renderEntries();
+      pickRandomEntry();
+      setupImportDragAndDrop();
+      setupUX();
+    });
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === null) {
+          entries = [];
+        } else {
+          entries = JSON.parse(raw);
+          if (!Array.isArray(entries)) entries = [];
+          const kept = entries.filter(e => !(String(e.id).startsWith('sample-') && !e.updatedAt));
+          if (kept.length !== entries.length) { entries = kept; saveEntries(); }
+        }
+      } catch (e) {
+        console.error('データの読み込みに失敗しました:', e);
+        try { localStorage.setItem(STORAGE_KEY + '_broken_' + Date.now(), localStorage.getItem(STORAGE_KEY)); } catch (_) {}
+        entries = [];
+      }
+    }
+
+    function saveEntries() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        document.getElementById('header-total-count').textContent = entries.length;
+      } catch (e) {
+        showToast('データの保存に失敗しました（ストレージ容量を確認してください）', 'error');
+      }
+    }
+
+    // 外部辞書サイトを別タブで開く
+    function openExternalDict(service) {
+      const phrase = document.getElementById('input-phrase').value.trim();
+      if (!phrase) {
+        showToast('検索したい言葉を先に入力してください', 'warning');
+        document.getElementById('input-phrase').focus();
+        return;
+      }
+
+      const encoded = encodeURIComponent(phrase);
+      let url = '';
+      if (service === 'kotobank') {
+        url = `https://kotobank.jp/word/${encoded}`;
+      } else if (service === 'weblio') {
+        url = `https://www.weblio.jp/content/${encoded}`;
+      } else {
+        url = `https://www.google.com/search?q=${encoded}+意味`;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // ==========================================
+    // 4. フォーム操作（登録・編集・テーマ切替）
+    // ==========================================
+    function updateFormTheme() {
+      const type = document.querySelector('input[name="entryType"]:checked').value;
+      const submitBtn = document.getElementById('submit-btn');
+      
+      submitBtn.className = 'pop-btn w-full py-3 px-4 bg-oshi text-oshiInk font-black text-base rounded-full flex items-center justify-center gap-2';
+    }
+
+    function addTagPreset(tag) {
+      const input = document.getElementById('input-tags');
+      const current = input.value.trim();
+      const tagsArray = current ? current.split(/[\s,、]+/) : [];
+      if (!tagsArray.includes(tag)) {
+        tagsArray.push(tag);
+        input.value = tagsArray.join(' ');
+      }
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const id = document.getElementById('entry-id').value;
+      const type = document.querySelector('input[name="entryType"]:checked').value;
+      const phrase = document.getElementById('input-phrase').value.trim();
+      const reading = document.getElementById('input-reading').value.trim();
+      const meaning = document.getElementById('input-meaning').value.trim();
+      const book = document.getElementById('input-book').value.trim();
+      const author = document.getElementById('input-author').value.trim();
+      const page = document.getElementById('input-page').value.trim();
+      const rawTags = document.getElementById('input-tags').value.trim();
+      const genre = document.getElementById('input-genre').value;
+
+      if (!phrase) return;
+
+      const tags = rawTags
+        ? [...new Set(rawTags.split(/[\s,、]+/).map(t => t.replace(/^#/, '')).filter(Boolean))]
+        : [];
+
+      if (id) {
+        // 既存データの更新
+        const index = entries.findIndex(item => item.id === id);
+        if (index !== -1) {
+          entries[index] = {
+            ...entries[index],
+            type,
+            genre,
+            phrase,
+            reading,
+            meaning,
+            book,
+            author,
+            page,
+            tags,
+            updatedAt: new Date().toISOString()
+          };
+          showToast('記録を更新しました', 'success');
+        }
+      } else {
+        // 新規登録
+        const newEntry = {
+          id: 'shiori-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+          type,
+          genre,
+          phrase,
+          reading,
+          meaning,
+          book,
+          author,
+          page,
+          tags,
+          favorite: false,
+          createdAt: new Date().toISOString()
+        };
+        entries.unshift(newEntry);
+        showToast('新しい栞を採集帳に記録しました', 'success');
+      }
+
+      saveEntries();
+      clearDraft();
+      resetForm();
+      // 同じ本を読み進められるよう、書籍と著者は残す
+      if (!id) {
+        document.getElementById('input-book').value = book;
+        document.getElementById('input-author').value = author;
+      }
+      updateMoreSummary();
+      closeSheet();
+      updateBookSuggestionsAndFilter();
+      renderEntries();
+      if (id) pickRandomEntry();
+      
+      // ピックアップが未表示なら表示
+      if (entries.length > 0 && document.getElementById('pickup-section').classList.contains('hidden')) {
+        pickRandomEntry();
+      }
+    }
+
+    function editEntry(id) {
+      const entry = entries.find(item => item.id === id);
+      if (!entry) return;
+
+      document.getElementById('entry-id').value = entry.id;
+      document.querySelector(`input[name="entryType"][value="${entry.type}"]`).checked = true;
+      updateFormTheme();
+
+      document.getElementById('input-phrase').value = entry.phrase || '';
+      setGenre(entry.genre || '');
+      document.getElementById('input-reading').value = entry.reading || '';
+      document.getElementById('input-meaning').value = entry.meaning || '';
+      document.getElementById('input-book').value = entry.book || '';
+      document.getElementById('input-author').value = entry.author || '';
+      document.getElementById('input-page').value = entry.page || '';
+      document.getElementById('input-tags').value = (entry.tags || []).join(' ');
+
+      document.getElementById('form-heading').querySelector('span').textContent = '栞の内容を編集';
+      document.getElementById('submit-btn-text').textContent = '変更を保存する';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+      document.getElementById('more-fields').open = Boolean(entry.reading || entry.book || entry.author || entry.page || (entry.tags || []).length);
+      updateMoreSummary();
+      document.getElementById('dup-warning').classList.add('hidden');
+      openSheet();
+    }
+
+    function resetForm() {
+      document.getElementById('entry-form').reset();
+      document.getElementById('entry-id').value = '';
+      setGenre('');
+      document.querySelector('input[name="entryType"][value="difficult"]').checked = true;
+      updateFormTheme();
+
+      document.getElementById('form-heading').querySelector('span').textContent = '新しい栞を挟む';
+      document.getElementById('submit-btn-text').textContent = '採集帳に記録する';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      document.getElementById('dup-warning').classList.add('hidden');
+      document.getElementById('more-fields').open = false;
+      updateMoreSummary();
+    }
+
+    // ==========================================
+    // 5. 書籍サジェスト & フィルター制御
+    // ==========================================
+    function updateBookSuggestionsAndFilter() {
+      // 書籍名と著者のペアを抽出
+      const bookMap = new Map();
+      entries.forEach(item => {
+        if (item.book) {
+          if (!bookMap.has(item.book) || (!bookMap.get(item.book) && item.author)) {
+            bookMap.set(item.book, item.author || '');
+          }
+        }
+      });
+
+      // 1. フォーム内の書籍サジェストチップを更新（最新6冊）
+      const suggestionsContainer = document.getElementById('book-suggestions');
+      suggestionsContainer.innerHTML = '';
+      const recentBooks = Array.from(bookMap.entries()).slice(0, 6);
+      
+      if (recentBooks.length > 0) {
+        recentBooks.forEach(([bookTitle, authorName]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'text-[11px] px-2.5 py-1 bg-paperDark hover:bg-borderWarm/80 text-inkLight hover:text-ink rounded-lg border border-borderWarm/60 transition-colors flex items-center gap-1 max-w-full truncate';
+          btn.innerHTML = `<svg class="w-3 h-3 text-forest shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg><span class="truncate">${escapeHtml(bookTitle)}</span>`;
+          btn.onclick = () => {
+            document.getElementById('input-book').value = bookTitle;
+            document.getElementById('input-author').value = authorName;
+            updateMoreSummary();
+            saveDraft();
+          };
+          suggestionsContainer.appendChild(btn);
+        });
+      }
+
+      // 2. 右側一覧の書籍フィルターセレクトボックスを更新
+      const select = document.getElementById('book-filter-select');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="all">すべての書籍</option>';
+      
+      Array.from(bookMap.keys()).sort().forEach(bookTitle => {
+        const option = document.createElement('option');
+        option.value = bookTitle;
+        option.textContent = `『${bookTitle}』`;
+        select.appendChild(option);
+      });
+
+      if (Array.from(bookMap.keys()).includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function setFilterType(type) {
+      currentFilterType = type;
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        if (btn.dataset.filter === type) {
+          btn.className = 'filter-tab active px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-ink text-white flex items-center gap-1';
+        } else {
+          btn.className = 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-paperDark text-inkLight hover:text-ink flex items-center gap-1';
+        }
+      });
+      renderEntries();
+    }
+
+    function toggleFavoriteFilter() {
+      onlyFavorites = !onlyFavorites;
+      const btn = document.getElementById('fav-filter-btn');
+      const svg = btn.querySelector('svg');
+      if (onlyFavorites) {
+        btn.classList.remove('bg-paperDark', 'text-inkLight');
+        btn.classList.add('bg-ochre/15', 'text-ink', 'border', 'border-ochre/40');
+        svg.setAttribute('fill', 'currentColor');
+      } else {
+        btn.classList.add('bg-paperDark', 'text-inkLight');
+        btn.classList.remove('bg-ochre/15', 'text-ink', 'border', 'border-ochre/40');
+        svg.setAttribute('fill', 'none');
+      }
+      renderEntries();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderEntries();
+    }
+
+    function filterByTag(tag) {
+      const searchInput = document.getElementById('search-input');
+      searchInput.value = tag;
+      renderEntries();
+      searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ==========================================
+    // 6. コレクション一覧の描画 & カード操作
+    // ==========================================
+    function renderEntries() {
+      const listContainer = document.getElementById('entries-list');
+      const searchInput = document.getElementById('search-input');
+      const keyword = searchInput.value.trim().toLowerCase();
+      const selectedBook = document.getElementById('book-filter-select').value;
+      const sortBy = document.getElementById('sort-select').value;
+      const selectedGenre = updateGenreFilter();
+
+      // クリアボタンの表示切替
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !keyword);
+      document.getElementById('header-total-count').textContent = entries.length;
+
+      // フィルタリング
+      let filtered = entries.filter(item => {
+        if (currentFilterType !== 'all' && item.type !== currentFilterType) return false;
+        if (onlyFavorites && !item.favorite) return false;
+        if (selectedBook !== 'all' && item.book !== selectedBook) return false;
+        if (selectedGenre !== 'all' && (item.genre || '__none') !== selectedGenre) return false;
+
+        if (keyword) {
+          const searchTarget = [
+            item.phrase,
+            item.reading,
+            item.meaning,
+            item.book,
+            item.author,
+            item.genre,
+            ...(item.tags || [])
+          ].join(' ').toLowerCase();
+          if (!searchTarget.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      // ソート
+      filtered.sort((a, b) => {
+        if (sortBy === 'newest') {
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        } else if (sortBy === 'oldest') {
+          return new Date(a.createdAt) - new Date(b.createdAt);
+        } else if (sortBy === 'book') {
+          return (a.book || 'ん').localeCompare(b.book || 'ん', 'ja');
+        }
+        return 0;
+      });
+
+      document.getElementById('result-count-label').textContent = `${filtered.length}件の表現が見つかりました`;
+
+      // 空状態（エンプティステート）
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white/70 border border-dashed border-borderWarm rounded-2xl p-10 text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-paperDark flex items-center justify-center text-inkMuted">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </div>
+            <p class="font-editorial text-base font-bold text-ink mb-1">${entries.length ? '該当する栞が見つかりません' : '最初の栞を挟みましょう'}</p>
+            <p class="text-xs text-inkMuted">${entries.length ? '検索条件を変えてみてください。' : '読書中に気になった言葉を記録すると、ここに並びます。'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      // カード生成
+      listContainer.innerHTML = filtered.map(item => {
+        const isDifficult = item.type === 'difficult';
+        const borderAccent = isDifficult ? '!border-l-terracotta' : '!border-l-forest';
+        const badgeStyle = isDifficult 
+          ? 'bg-terracottaLight text-terracotta' 
+          : 'bg-forestLight text-forest';
+        const badgeLabel = isDifficult ? '難しい表現・語彙' : '素敵な表現・名言';
+        const dateStr = formatDate(item.createdAt);
+
+        const tagsHtml = (item.tags && item.tags.length > 0)
+          ? `<div class="flex flex-wrap gap-1.5 mt-3">
+              ${item.tags.map(t => `<button data-tag="${escapeHtml(t)}" onclick="filterByTag(this.dataset.tag)" class="text-[11px] px-2 py-0.5 bg-paperDark hover:bg-borderWarm/80 text-inkLight rounded-md transition-colors">#${escapeHtml(t)}</button>`).join('')}
+            </div>`
+          : '';
+
+        const sourceParts = [];
+        if (item.book) sourceParts.push(`『${escapeHtml(item.book)}』`);
+        if (item.author) sourceParts.push(escapeHtml(item.author));
+        if (item.page) sourceParts.push(escapeHtml(item.page));
+
+        return `
+          <article data-card="${escapeHtml(item.id)}" class="pop-soft bg-white border-l-[10px] ${borderAccent} rounded-2xl p-5 animate-fade-in">
+            <!-- カード上部：バッジとアクション -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="whitespace-nowrap text-[11px] font-medium px-2.5 py-0.5 rounded-full ${badgeStyle}">
+                  ${badgeLabel}
+                </span>
+                ${item.genre ? `<button type="button" data-genre="${escapeHtml(item.genre)}" onclick="filterByGenre(this.dataset.genre)" class="whitespace-nowrap text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-ink">${escapeHtml(item.genre)}</button>` : ''}
+                <span class="text-[11px] text-inkMuted">${dateStr}</span>
+              </div>
+
+              <div class="flex items-center gap-1 ml-auto">
+                <!-- お気に入りボタン -->
+                <button data-id="${escapeHtml(item.id)}" onclick="toggleFavorite(this.dataset.id)" class="p-2 rounded-lg hover:bg-paperDark transition-colors ${item.favorite ? 'text-ochre' : 'text-inkMuted hover:text-ink'}" title="お気に入り">
+                  <svg class="w-4 h-4" fill="${item.favorite ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                </button>
+                <!-- コピーボタン -->
+                <button data-id="${escapeHtml(item.id)}" onclick="copyPhrase(this.dataset.id)" class="p-2 rounded-lg text-inkMuted hover:text-ink hover:bg-paperDark transition-colors" title="言葉をコピー">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                </button>
+                <!-- 編集ボタン -->
+                <button data-id="${escapeHtml(item.id)}" onclick="editEntry(this.dataset.id)" class="p-2 rounded-lg text-inkMuted hover:text-forest hover:bg-paperDark transition-colors" title="編集">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                </button>
+                <!-- 削除ボタン -->
+                <button data-id="${escapeHtml(item.id)}" onclick="confirmDeleteEntry(this.dataset.id)" class="p-2 rounded-lg text-inkMuted hover:text-terracotta hover:bg-paperDark transition-colors" title="削除">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 読み仮名 & 言葉・フレーズ -->
+            ${item.reading ? `<p class="text-xs text-inkMuted font-editorial mb-0.5">${escapeHtml(item.reading)}</p>` : ''}
+            <h3 class="font-editorial text-lg sm:text-xl font-bold text-ink leading-relaxed mb-3 break-words">
+              ${escapeHtml(item.phrase)}
+            </h3>
+
+            <!-- 意味・解説・メモ -->
+            ${item.meaning ? `
+              <div class="bg-paper border border-borderWarm rounded-xl p-3.5 text-sm text-inkLight leading-relaxed">
+                <div class="whitespace-pre-line break-words ${isLong(item.meaning) ? 'clamp' : ''}">${escapeHtml(item.meaning)}</div>
+                ${isLong(item.meaning) ? '<button type="button" onclick="toggleMore(this)" class="mt-1 text-xs font-bold text-forest underline">つづきを読む</button>' : ''}
+              </div>
+            ` : ''}
+
+            <!-- タグ -->
+            ${tagsHtml}
+
+            <!-- 出典フッター -->
+            ${sourceParts.length > 0 ? `
+              <div class="mt-3.5 pt-2.5 border-t border-borderWarm/60 flex items-center gap-1.5 text-xs text-inkMuted">
+                <svg class="w-3.5 h-3.5 shrink-0 text-inkMuted/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <span class="truncate">${sourceParts.join(' / ')}</span>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleFavorite(id) {
+      const entry = entries.find(item => item.id === id);
+      if (entry) {
+        entry.favorite = !entry.favorite;
+        saveEntries();
+        renderEntries();
+      }
+    }
+
+    function copyPhrase(id) {
+      const entry = entries.find(item => item.id === id);
+      if (!entry) return;
+
+      const textToCopy = entry.book 
+        ? `「${entry.phrase}」（${entry.book}${entry.author ? ' / ' + entry.author : ''}）`
+        : entry.phrase;
+
+      // iframe環境でも確実に動作するexecCommand('copy')を使用
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('フレーズをクリップボードにコピーしました', 'success');
+      } catch (err) {
+        showToast('コピーに失敗しました', 'error');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function confirmDeleteEntry(id) {
+      const index = entries.findIndex(item => item.id === id);
+      if (index === -1) return;
+      const [removed] = entries.splice(index, 1);
+      if (document.getElementById('entry-id').value === id) resetForm();
+      const refresh = () => { saveEntries(); updateBookSuggestionsAndFilter(); renderEntries(); pickRandomEntry(); };
+      refresh();
+      showToast('記録を削除しました', 'info', {
+        label: '元に戻す',
+        run: () => { if (!entries.some(e => e.id === removed.id)) entries.splice(index, 0, removed); refresh(); }
+      });
+    }
+
+    // ==========================================
+    // 7. 今日のひとこと（ランダムピックアップ）
+    // ==========================================
+    function pickRandomEntry() {
+      const section = document.getElementById('pickup-section');
+      if (entries.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      // 直前と同じ栞は出さない
+      const pool = entries.length > 1 ? entries.filter(e => e.id !== lastPickupId) : entries;
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      lastPickupId = item.id;
+
+      const isDifficult = item.type === 'difficult';
+      const bar = document.getElementById('pickup-accent-bar');
+      const badge = document.getElementById('pickup-badge');
+
+      bar.className = `absolute left-0 top-0 bottom-0 w-1.5 ${isDifficult ? 'bg-terracotta' : 'bg-forest'}`;
+      badge.className = `text-[11px] px-2 py-0.5 rounded-full font-medium ${isDifficult ? 'bg-terracottaLight text-terracotta' : 'bg-forestLight text-forest'}`;
+      badge.textContent = isDifficult ? '難しい表現' : '素敵な表現';
+
+      document.getElementById('pickup-reading').textContent = item.reading || '';
+      document.getElementById('pickup-reading').classList.add('hidden');
+      document.getElementById('pickup-meaning').classList.add('hidden');
+      document.getElementById('pickup-reveal').classList.remove('hidden');
+      document.getElementById('pickup-phrase').textContent = item.phrase;
+      document.getElementById('pickup-meaning').textContent = item.meaning || '（メモなし）';
+
+      const sourceParts = [];
+      if (item.book) sourceParts.push(`『${item.book}』`);
+      if (item.author) sourceParts.push(item.author);
+      if (item.page) sourceParts.push(item.page);
+
+      const sourceEl = document.getElementById('pickup-source');
+      if (sourceParts.length > 0) {
+        sourceEl.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg><span>${escapeHtml(sourceParts.join(' / '))}</span>`;
+      } else {
+        sourceEl.innerHTML = '';
+      }
+    }
+
+    // ==========================================
+    // 8. エクスポート / インポート / データ管理
+    // ==========================================
+    function openDataModal(initialTab = 'import') {
+      const modal = document.getElementById('data-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchDataModalTab(initialTab);
+    }
+
+    function closeDataModal() {
+      const modal = document.getElementById('data-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchDataModalTab(tab) {
+      const importBtn = document.getElementById('tab-btn-import');
+      const exportBtn = document.getElementById('tab-btn-export');
+      const importPanel = document.getElementById('panel-import');
+      const exportPanel = document.getElementById('panel-export');
+
+      if (tab === 'import') {
+        importBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-medium bg-white text-ink shadow-xs transition-all flex items-center justify-center gap-1.5';
+        exportBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-inkLight hover:text-ink transition-all flex items-center justify-center gap-1.5';
+        importPanel.classList.remove('hidden');
+        exportPanel.classList.add('hidden');
+      } else {
+        exportBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-medium bg-white text-ink shadow-xs transition-all flex items-center justify-center gap-1.5';
+        importBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-inkLight hover:text-ink transition-all flex items-center justify-center gap-1.5';
+        exportPanel.classList.remove('hidden');
+        importPanel.classList.add('hidden');
+      }
+    }
+
+    // ドラッグ＆ドロップのイベント初期化
+    function setupImportDragAndDrop() {
+      const dropzone = document.getElementById('import-dropzone');
+      if (!dropzone) return;
+
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropzone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('border-forest', 'bg-forestLight/30');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropzone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('border-forest', 'bg-forestLight/30');
+        });
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          processImportFile(files[0]);
+        }
+      });
+    }
+
+    function handleImportFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (file) {
+        processImportFile(file);
+      }
+      event.target.value = '';
+    }
+
+    function resetImportState() {
+      pendingImportItems = [];
+      pendingImportFormat = '';
+      document.getElementById('import-preview-box').classList.add('hidden');
+      document.getElementById('import-preview-list').innerHTML = '';
+    }
+
+    // ファイル形式の判別とパース処理
+    function processImportFile(file) {
+      const fileName = file.name;
+      const ext = fileName.split('.').pop().toLowerCase();
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        try {
+          const content = e.target.result;
+          let parsed = [];
+          let formatLabel = ext.toUpperCase();
+
+          if (ext === 'json') {
+            parsed = parseJSONImport(content);
+            formatLabel = 'JSON';
+          } else if (ext === 'csv' || ext === 'tsv') {
+            parsed = parseDelimitedImport(content, ext === 'tsv' ? '\t' : ',');
+            formatLabel = ext.toUpperCase();
+          } else if (ext === 'md' || ext === 'markdown' || ext === 'txt') {
+            parsed = parseMarkdownImport(content);
+            formatLabel = 'Markdown';
+          } else {
+            // 拡張子不明時はJSON -> Markdown -> CSVの順で試行
+            try {
+              parsed = parseJSONImport(content);
+              formatLabel = 'JSON';
+            } catch {
+              if (content.includes('## ')) {
+                parsed = parseMarkdownImport(content);
+                formatLabel = 'Markdown';
+              } else {
+                parsed = parseDelimitedImport(content, ',');
+                formatLabel = 'CSV';
+              }
+            }
+          }
+
+          if (!parsed || parsed.length === 0) {
+            showToast('有効な表現データが見つかりませんでした。ファイル形式をご確認ください。', 'warning');
+            return;
+          }
+
+          pendingImportItems = parsed;
+          pendingImportFormat = formatLabel;
+          renderImportPreview(fileName, formatLabel, parsed);
+        } catch (err) {
+          console.error('Import parse error:', err);
+          showToast('ファイルの解析に失敗しました。文字コード(UTF-8)や書式を確認してください。', 'error');
+        }
+      };
+
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // JSON形式パーサー
+    function parseJSONImport(text) {
+      const data = JSON.parse(text);
+      const list = Array.isArray(data) ? data : (Array.isArray(data.entries) ? data.entries : []);
+      return list
+        .filter(item => item && (item.phrase || item.word || item.text))
+        .map(item => normalizeImportedItem({
+          id: item.id,
+          type: item.type || item.category,
+          genre: item.genre,
+          phrase: item.phrase || item.word || item.text,
+          reading: item.reading || item.kana || item.yomi || '',
+          meaning: item.meaning || item.memo || item.note || item.description || '',
+          book: item.book || item.bookTitle || item.title || '',
+          author: item.author || '',
+          page: item.page || '',
+          tags: Array.isArray(item.tags) ? item.tags : (typeof item.tags === 'string' ? item.tags.split(/[\s,、]+/) : []),
+          favorite: Boolean(item.favorite),
+          createdAt: item.createdAt
+        }));
+    }
+
+    // CSV / TSV 汎用パーサー（クォーテーション・改行対応）
+    function parseDelimitedImport(text, delimiter = ',') {
+      // BOM除去
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const rows = [];
+      let currentRow = [];
+      let currentVal = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const char = cleanText[i];
+        const nextChar = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (char === '"' && nextChar === '"') {
+            currentVal += '"';
+            i++;
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            currentVal += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === delimiter) {
+            currentRow.push(currentVal.trim());
+            currentVal = '';
+          } else if (char === '\r' && nextChar === '\n') {
+            currentRow.push(currentVal.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentVal = '';
+            i++;
+          } else if (char === '\n' || char === '\r') {
+            currentRow.push(currentVal.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentVal = '';
+          } else {
+            currentVal += char;
+          }
+        }
+      }
+      if (currentVal.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        rows.push(currentRow);
+      }
+
+      const nonEmptyRows = rows.filter(r => r.some(cell => cell !== ''));
+      if (nonEmptyRows.length === 0) return [];
+
+      // ヘッダー行の自動認識マッピング
+      const firstRow = nonEmptyRows[0].map(h => h.toLowerCase());
+      const colMap = {
+        phrase: -1,
+        reading: -1,
+        type: -1,
+        meaning: -1,
+        book: -1,
+        author: -1,
+        page: -1,
+        tags: -1,
+        genre: -1
+      };
+
+      firstRow.forEach((h, idx) => {
+        if (/^(phrase|word|expression|表現|言葉|フレーズ|単語|語彙|本文)/.test(h)) colMap.phrase = idx;
+        else if (/^(reading|kana|yomi|読み|よみ|ふりがな)/.test(h)) colMap.reading = idx;
+        else if (/^(type|category|分類|カテゴリー|種別|タイプ)/.test(h)) colMap.type = idx;
+        else if (/^(meaning|memo|note|description|意味|解説|メモ|感想|内容)/.test(h)) colMap.meaning = idx;
+        else if (/^(book|title|source|書籍|書名|本|出典|タイトル)/.test(h)) colMap.book = idx;
+        else if (/^(author|writer|著者|作者)/.test(h)) colMap.author = idx;
+        else if (/^(page|p|ページ|頁)/.test(h)) colMap.page = idx;
+        else if (/^(tag|tags|タグ|ラベル)/.test(h)) colMap.tags = idx;
+        else if (/^(genre|ジャンル)/.test(h)) colMap.genre = idx;
+      });
+
+      const hasHeader = colMap.phrase !== -1 || colMap.meaning !== -1 || colMap.book !== -1;
+      const dataRows = hasHeader ? nonEmptyRows.slice(1) : nonEmptyRows;
+
+      // ヘッダーがない場合は [0:言葉, 1:読み, 2:意味, 3:書籍, 4:著者, 5:ページ] とみなす
+      if (!hasHeader) {
+        colMap.phrase = 0;
+        colMap.reading = 1;
+        colMap.meaning = 2;
+        colMap.book = 3;
+        colMap.author = 4;
+        colMap.page = 5;
+      } else if (colMap.phrase === -1) {
+        colMap.phrase = 0;
+      }
+
+      return dataRows
+        .filter(row => row[colMap.phrase] && row[colMap.phrase].trim() !== '')
+        .map(row => normalizeImportedItem({
+          phrase: row[colMap.phrase] || '',
+          reading: colMap.reading !== -1 ? (row[colMap.reading] || '') : '',
+          type: colMap.type !== -1 ? (row[colMap.type] || '') : '',
+          genre: colMap.genre !== -1 ? (row[colMap.genre] || '') : '',
+          meaning: colMap.meaning !== -1 ? (row[colMap.meaning] || '') : '',
+          book: colMap.book !== -1 ? (row[colMap.book] || '') : '',
+          author: colMap.author !== -1 ? (row[colMap.author] || '') : '',
+          page: colMap.page !== -1 ? (row[colMap.page] || '') : '',
+          tags: colMap.tags !== -1 && row[colMap.tags] ? row[colMap.tags].split(/[\s,、;]+/) : []
+        }));
+    }
+
+    // Markdown形式パーサー（このアプリで書き出した.md形式に対応）
+    function parseMarkdownImport(text) {
+      const blocks = text.split(/^---$/m);
+      const results = [];
+
+      blocks.forEach(block => {
+        const headingMatch = block.match(/^##\s+(?:\d+\.\s*)?(★\s*)?(.+)$/m);
+        if (!headingMatch) return;
+
+        const isFav = Boolean(headingMatch[1]);
+        const phrase = headingMatch[2].trim();
+        if (!phrase) return;
+
+        const readingMatch = block.match(/^-\s*\*\*読み\*\*[：:]\s*(.+)$/m);
+        const typeMatch = block.match(/^-\s*\*\*分類\*\*[：:]\s*(.+)$/m);
+        const sourceMatch = block.match(/^-\s*\*\*出典\*\*[：:]\s*(.+)$/m);
+        const tagsMatch = block.match(/^-\s*\*\*タグ\*\*[：:]\s*(.+)$/m);
+
+        const genreMatch = block.match(/^-\s*\*\*ジャンル\*\*[：:]\s*(.+)$/m);
+
+        let meaning = '';
+        const meaningSection = block.split(/^###\s*意味・解説・メモ\s*$/m);
+        if (meaningSection.length > 1) {
+          meaning = meaningSection[1].trim();
+        }
+
+        let book = '';
+        let author = '';
+        let page = '';
+        if (sourceMatch) {
+          const srcParts = sourceMatch[1].split('/').map(s => s.trim());
+          srcParts.forEach(part => {
+            const bookMatch = part.match(/^『(.+)』$/);
+            if (bookMatch) {
+              book = bookMatch[1];
+            } else if (/^(P\.|p\.|第?\d+頁|\d+ページ)/.test(part)) {
+              page = part;
+            } else if (!book) {
+              book = part;
+            } else if (!author) {
+              author = part;
+            } else if (!page) {
+              page = part;
+            }
+          });
+        }
+
+        const tags = tagsMatch
+          ? tagsMatch[1].split(/\s+/).map(t => t.replace(/^#/, '').trim()).filter(Boolean)
+          : [];
+
+        results.push(normalizeImportedItem({
+          phrase,
+          reading: readingMatch ? readingMatch[1].trim() : '',
+          type: typeMatch ? typeMatch[1].trim() : '',
+          genre: genreMatch ? genreMatch[1].trim() : '',
+          meaning,
+          book,
+          author,
+          page,
+          tags,
+          favorite: isFav
+        }));
+      });
+
+      return results;
+    }
+
+    // インポート項目の正規化
+    function normalizeImportedItem(raw) {
+      const rawType = String(raw.type || '').toLowerCase();
+      let type = 'difficult';
+      if (rawType.includes('beautiful') || rawType.includes('素敵') || rawType.includes('余韻') || rawType.includes('美')) {
+        type = 'beautiful';
+      }
+
+      const tags = Array.isArray(raw.tags)
+        ? [...new Set(raw.tags.map(t => String(t).replace(/^#/, '').trim()).filter(Boolean))]
+        : [];
+
+      return {
+        id: (raw.id && String(raw.id)) || ('shiori-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7)),
+        type,
+        genre: String(raw.genre || '').trim(),
+        phrase: String(raw.phrase || '').trim(),
+        reading: String(raw.reading || '').trim(),
+        meaning: String(raw.meaning || '').trim(),
+        book: String(raw.book || '').trim(),
+        author: String(raw.author || '').trim(),
+        page: String(raw.page || '').trim(),
+        tags,
+        favorite: Boolean(raw.favorite),
+        createdAt: raw.createdAt || new Date().toISOString()
+      };
+    }
+
+    // プレビュー描画
+    function renderImportPreview(fileName, formatLabel, items) {
+      document.getElementById('import-filename').textContent = fileName;
+      document.getElementById('import-format-badge').textContent = formatLabel;
+      document.getElementById('import-parsed-count').textContent = `${items.length}件を検出`;
+      document.getElementById('execute-import-btn-text').textContent = `${items.length}件の表現を読み込む`;
+
+      const previewList = document.getElementById('import-preview-list');
+      previewList.innerHTML = items.slice(0, 3).map(item => {
+        const isDiff = item.type === 'difficult';
+        const badgeClass = isDiff ? 'bg-terracottaLight text-terracotta' : 'bg-forestLight text-forest';
+        const badgeText = isDiff ? '難しい表現' : '素敵な表現';
+        return `
+          <div class="p-2.5 bg-paper/80 border border-borderWarm rounded-xl text-xs">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${badgeClass}">${badgeText}</span>
+              ${item.book ? `<span class="text-[11px] text-inkMuted truncate">『${escapeHtml(item.book)}』</span>` : ''}
+            </div>
+            <p class="font-editorial font-bold text-ink truncate">${escapeHtml(item.phrase)}</p>
+            ${item.meaning ? `<p class="text-[11px] text-inkLight truncate mt-0.5">${escapeHtml(item.meaning)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('import-preview-box').classList.remove('hidden');
+    }
+
+    // 選択されたモードでインポート実行
+    function executeImport() {
+      if (!pendingImportItems || pendingImportItems.length === 0) return;
+
+      const mode = document.querySelector('input[name="importMode"]:checked')?.value || 'append_dedup';
+
+      if (mode === 'replace') {
+        openConfirmModal(
+          'データの置き換え確認',
+          `現在の記録（${entries.length}件）をすべて削除し、ファイル内の${pendingImportItems.length}件で上書きします。よろしいですか？`,
+          () => {
+            entries = pendingImportItems.map(item => ({
+              ...item,
+              id: 'shiori-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7)
+            }));
+            finishImport(`${entries.length}件の表現で採集帳を復元しました`);
+          }
+        );
+        return;
+      }
+
+      const existingPhrases = new Set(entries.map(e => e.phrase.trim()));
+      const existingIds = new Set(entries.map(e => e.id));
+      let addedCount = 0;
+      let skippedCount = 0;
+
+      // 元の順序を保ちつつ先頭に追加するため逆順で処理
+      [...pendingImportItems].reverse().forEach(item => {
+        if (mode === 'append_dedup' && existingPhrases.has(item.phrase.trim())) {
+          skippedCount++;
+          return;
+        }
+
+        const safeId = existingIds.has(item.id)
+          ? 'shiori-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7)
+          : item.id;
+
+        entries.unshift({
+          ...item,
+          id: safeId
+        });
+        existingPhrases.add(item.phrase.trim());
+        existingIds.add(safeId);
+        addedCount++;
+      });
+
+      const msg = skippedCount > 0
+        ? `${addedCount}件の表現を読み込みました（重複スキップ: ${skippedCount}件）`
+        : `${addedCount}件の表現を読み込みました`;
+
+      finishImport(msg);
+    }
+
+    function finishImport(toastMessage) {
+      saveEntries();
+      updateBookSuggestionsAndFilter();
+      renderEntries();
+      pickRandomEntry();
+      resetImportState();
+      closeDataModal();
+      showToast(toastMessage, 'success');
+    }
+
+    function exportJSON() {
+      if (entries.length === 0) {
+        showToast('書き出すデータがありません', 'warning');
+        return;
+      }
+      const dataStr = JSON.stringify(entries, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      downloadBlob(blob, `shiori-backup-${dateStamp}.json`);
+      showToast('JSONバックアップを書き出しました', 'success');
+    }
+
+    function exportCSV() {
+      if (entries.length === 0) {
+        showToast('書き出すデータがありません', 'warning');
+        return;
+      }
+
+      const headers = ['表現・フレーズ', '読み仮名', 'カテゴリー', '意味・解説・メモ', '書籍名', '著者名', 'ページ数', 'タグ', '作成日時', 'ジャンル'];
+      const escapeCSV = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+
+      const rows = entries.map(item => [
+        escapeCSV(item.phrase),
+        escapeCSV(item.reading),
+        escapeCSV(item.type === 'difficult' ? '難しい表現・語彙' : '素敵な表現・名言'),
+        escapeCSV(item.meaning),
+        escapeCSV(item.book),
+        escapeCSV(item.author),
+        escapeCSV(item.page),
+        escapeCSV((item.tags || []).join(' ')),
+        escapeCSV(item.createdAt),
+        escapeCSV(item.genre)
+      ].join(','));
+
+      // Excelで文字化けしないようUTF-8 BOMを付与
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      downloadBlob(blob, `shiori-vocabulary-${dateStamp}.csv`);
+      showToast('CSVファイルを書き出しました', 'success');
+    }
+
+    function exportMarkdown() {
+      if (entries.length === 0) {
+        showToast('書き出すデータがありません', 'warning');
+        return;
+      }
+
+      const dateStamp = new Date().toLocaleDateString('ja-JP');
+      let md = `# Shiori（栞）言葉と表現の採集帳\n`;
+      md += `> 書き出し日: ${dateStamp} / 採集数: ${entries.length}件\n\n---\n\n`;
+
+      entries.forEach((item, idx) => {
+        const typeLabel = item.type === 'difficult' ? '難しい表現・語彙' : '素敵な表現・名言';
+        const favMark = item.favorite ? '★ ' : '';
+        md += `## ${idx + 1}. ${favMark}${item.phrase}\n`;
+        if (item.reading) md += `- **読み**: ${item.reading}\n`;
+        md += `- **分類**: ${typeLabel}\n`;
+        if (item.genre) md += `- **ジャンル**: ${item.genre}\n`;
+        
+        const source = [item.book ? `『${item.book}』` : '', item.author, item.page].filter(Boolean).join(' / ');
+        if (source) md += `- **出典**: ${source}\n`;
+        if (item.tags && item.tags.length > 0) {
+          md += `- **タグ**: ${item.tags.map(t => `#${t}`).join(' ')}\n`;
+        }
+        if (item.meaning) {
+          md += `\n### 意味・解説・メモ\n${item.meaning}\n`;
+        }
+        md += `\n---\n\n`;
+      });
+
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const fileDate = new Date().toISOString().slice(0, 10);
+      downloadBlob(blob, `shiori-reading-notes-${fileDate}.md`);
+      showToast('Markdown形式の読書ノートを書き出しました', 'success');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function confirmClearAllData() {
+      closeDataModal();
+      openConfirmModal(
+        'すべての記録を削除',
+        'ブラウザに保存されているすべての言葉の記録を削除します。バックアップが必要な場合は先にエクスポートしてください。本当に削除しますか？',
+        () => {
+          entries = [];
+          saveEntries();
+          updateBookSuggestionsAndFilter();
+          renderEntries();
+          pickRandomEntry();
+          showToast('すべての記録を削除しました', 'info');
+        }
+      );
+    }
+
+    // ==========================================
+    // 操作性: 推し色 / 入力シート / 下書き / 復習
+    // ==========================================
+    let lastPickupId = null;
+    const OSHI_KEY = 'shiori_oshi';
+    const DRAFT_KEY = 'shiori_draft_v1';
+    const DRAFT_FIELDS = ['input-genre', 'input-phrase', 'input-reading', 'input-meaning', 'input-book', 'input-author', 'input-page', 'input-tags'];
+    const $ = id => document.getElementById(id);
+
+    function setOshi(color) {
+      document.documentElement.dataset.oshi = color;
+      document.querySelectorAll('[data-oshi-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.oshiBtn === color)));
+      try { localStorage.setItem(OSHI_KEY, color); } catch (_) {}
+    }
+    function openSheet() {
+      $('form-column').classList.add('open');
+      if (window.matchMedia('(max-width: 1023px)').matches) { document.body.classList.add('sheet-open'); $('fab').classList.add('hidden'); }
+      $('input-phrase').focus();
+    }
+    function closeSheet() {
+      $('form-column').classList.remove('open');
+      document.body.classList.remove('sheet-open');
+      $('fab').classList.remove('hidden');
+    }
+    function updateMoreSummary() {
+      $('more-summary').textContent = [$('input-book').value.trim(), $('input-page').value.trim()].filter(Boolean).join(' / ');
+    }
+    function saveDraft() {
+      if ($('entry-id').value) return; // 編集中は下書きにしない
+      const d = { type: document.querySelector('input[name="entryType"]:checked').value };
+      DRAFT_FIELDS.forEach(id => d[id] = $(id).value);
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (_) {}
+    }
+    function clearDraft() { if (!$('entry-id').value) try { localStorage.removeItem(DRAFT_KEY); } catch (_) {} }
+    function restoreDraft() {
+      try {
+        const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
+        if (!d) return;
+        DRAFT_FIELDS.forEach(id => $(id).value = d[id] || '');
+        if (d.type === 'beautiful') document.querySelector('input[name="entryType"][value="beautiful"]').checked = true;
+      } catch (_) {}
+    }
+    function findDuplicate() {
+      const p = $('input-phrase').value.trim();
+      return p && entries.find(e => e.phrase === p && e.id !== $('entry-id').value);
+    }
+    function showDuplicate() {
+      const dup = findDuplicate();
+      if (!dup) return;
+      closeSheet();
+      $('search-input').value = dup.phrase;
+      $('book-filter-select').value = 'all';
+      $('genre-filter-select').value = 'all';
+      if (onlyFavorites) toggleFavoriteFilter();
+      setFilterType('all');
+      $('entries-list').scrollIntoView({ behavior: 'smooth' });
+    }
+    function revealPickup() {
+      $('pickup-reading').classList.remove('hidden');
+      $('pickup-meaning').classList.remove('hidden');
+      $('pickup-reveal').classList.add('hidden');
+    }
+    const isLong = t => t.length > 110 || t.split('\n').length > 4;
+    function toggleMore(btn) {
+      const clamped = btn.previousElementSibling.classList.toggle('clamp');
+      btn.textContent = clamped ? 'つづきを読む' : '閉じる';
+    }
+    function setupUX() {
+      try { localStorage.removeItem('shiori_ai_settings'); } catch (_) {}
+      let color = 'red';
+      try { color = localStorage.getItem(OSHI_KEY) || color; } catch (_) {}
+      setOshi(color);
+      restoreDraft();
+      renderGenreChips();
+      updateFormTheme();
+      updateMoreSummary();
+      $('entry-form').addEventListener('input', () => {
+        saveDraft();
+        updateMoreSummary();
+        $('dup-warning').classList.toggle('hidden', !findDuplicate());
+      });
+      document.addEventListener('keydown', e => {
+        if (e.isComposing) return; // 日本語変換中は反応しない
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        const modalOpen = !$('data-modal').classList.contains('hidden') || !$('confirm-modal').classList.contains('hidden');
+        if (e.key === 'Escape') {
+          if (!$('confirm-modal').classList.contains('hidden')) closeConfirmModal();
+          else if (modalOpen) closeDataModal();
+          else closeSheet();
+        } else if (!modalOpen && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('entry-form').contains(document.activeElement)) {
+          e.preventDefault();
+          $('entry-form').requestSubmit();
+        } else if (!modalOpen && !typing && e.key === '/') {
+          e.preventDefault();
+          $('search-input').focus();
+        }
+      });
+    }
+
+    // ==========================================
+    // 言葉の分類
+    // ==========================================
+    const BASE_GENRES = ['感情表現', '物の名称', '情景・自然', '人物・性格', '動作・しぐさ', '慣用句・ことわざ'];
+    // 基本の分類＋記録で使われている分類＋入力中の分類
+    const allGenres = () => [...new Set([...BASE_GENRES, ...entries.map(e => e.genre), $('input-genre').value].filter(Boolean))];
+
+    function renderGenreChips() {
+      const current = $('input-genre').value;
+      const chip = (label, pressed, onClick) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.setAttribute('aria-pressed', String(pressed));
+        b.className = `text-xs font-bold px-3 py-1.5 rounded-full border-2 ${pressed ? 'bg-ink text-white border-ink' : 'bg-white text-inkLight border-borderWarm'}`;
+        b.onclick = onClick;
+        return b;
+      };
+      $('genre-chips').replaceChildren(
+        ...allGenres().map(g => chip(g, g === current, () => { setGenre(g === current ? '' : g); saveDraft(); })),
+        chip('＋ 追加', false, () => { $('genre-new-box').classList.remove('hidden'); $('genre-new').focus(); })
+      );
+    }
+    function setGenre(genre) {
+      $('input-genre').value = genre;
+      $('genre-new').value = '';
+      $('genre-new-box').classList.add('hidden');
+      renderGenreChips();
+    }
+    function addGenre() {
+      const name = $('genre-new').value.trim();
+      if (!name) return;
+      setGenre(name);
+      saveDraft();
+    }
+    // 追加欄でEnterを押しても、栞は保存せず分類だけ追加する
+    document.addEventListener('keydown', e => {
+      if (e.target.id !== 'genre-new' || e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      addGenre();
+    }, true);
+
+    function updateGenreFilter() {
+      const select = $('genre-filter-select');
+      const current = select.value || 'all';
+      const count = g => entries.filter(e => (e.genre || '') === g).length;
+      const options = [['all', 'すべての分類'], ...allGenres().filter(count).map(g => [g, `${g}（${count(g)}）`])];
+      if (count('')) options.push(['__none', `未分類（${count('')}）`]);
+      select.replaceChildren(...options.map(([v, t]) => new Option(t, v)));
+      select.value = options.some(([v]) => v === current) ? current : 'all';
+      return select.value;
+    }
+    function filterByGenre(genre) {
+      $('genre-filter-select').value = genre;
+      renderEntries();
+    }
+
+    // ==========================================
+    // 9. UIユーティリティ（トースト・確認モーダル・エスケープ）
+    // ==========================================
+    function showToast(message, type = 'info', action = null) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      let bgClass = 'bg-ink text-white';
+      if (type === 'success') bgClass = 'bg-forest text-white';
+      if (type === 'error') bgClass = 'bg-danger text-white';
+      if (type === 'warning') bgClass = 'bg-[#8C6D1F] text-white';
+
+      toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto animate-fade-in`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+      if (action) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = action.label;
+        b.className = 'shrink-0 bg-white text-ink font-black rounded-full px-3 py-1';
+        b.onclick = () => { action.run(); toast.remove(); };
+        toast.appendChild(b);
+      }
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, action ? 7000 : 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatDate(isoString) {
+      if (!isoString) return '';
+      const d = new Date(isoString);
+      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+    }
+  </script>
+</body>
+</html>
